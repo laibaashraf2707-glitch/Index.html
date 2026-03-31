@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Details</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f1f3f6;
+    }
+
+    header {
+      background: #2d3436;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 20px auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .status {
+      color: green;
+      font-weight: bold;
+    }
+
+    .tracker {
+      position: relative;
+      height: 60px;
+      margin-top: 15px;
+    }
+
+    .line {
+      height: 5px;
+      background: #ddd;
+      position: absolute;
+      top: 30px;
+      width: 100%;
+      border-radius: 5px;
+    }
+
+    .progress {
+      height: 5px;
+      background: #27ae60;
+      width: 0%;
+      position: absolute;
+      top: 30px;
+      border-radius: 5px;
+    }
+
+    .truck {
+      position: absolute;
+      top: 5px;
+      left: 0%;
+      font-size: 28px;
+      transition: left 1s linear;
+    }
+
+    .map {
+      height: 120px;
+      background: #dfe6e9;
+      border-radius: 10px;
+      margin-top: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-truck {
+      position: absolute;
+      top: 50px;
+      left: 10px;
+      font-size: 24px;
+      transition: left 2s linear;
+    }
+
+    .gift {
+      font-size: 90px;
+      display: none;
+      text-align: center;
+      margin-top: 100px;
+      cursor: pointer;
+    }
+
+    #countdown {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    #whatsapp {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #25D366;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 10px;
+      display: none;
+      font-size: 14px;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>🛒 Order Details</header>
+
+<div class="container" id="orderBox">
+
+  <div class="card">
+    <h3>3 PC Suit</h3>
+    <p>Price: <b>Rs. 3000</b></p>
+    <p>Tracking ID: <b>PK2026XZY</b></p>
+    <p class="status" id="status">Preparing your order...</p>
+    <p id="countdown"></p>
+  </div>
+
+  <div class="card">
+    <h4>Delivery Progress</h4>
+
+    <div class="tracker">
+      <div class="line"></div>
+      <div class="progress" id="progress"></div>
+      <div class="truck" id="truck">🚚</div>
+    </div>
+
+    <div class="map">
+      <div class="map-truck" id="mapTruck">🚚</div>
+    </div>
+
+  </div>
+
+</div>
+
+<div id="giftBox" class="gift">🎁</div>
+
+<div id="whatsapp">📱 Your parcel is arriving today!</div>
+
+<audio id="sound" src="https://www.soundjay.com/human/sounds/applause-8.mp3"></audio>
+<canvas id="confetti"></canvas>
+
+<script>
+// Tracker
+let progress = 0;
+let statuses = ["Preparing...", "Packed 📦", "Shipped 🚀", "Out for Delivery 🚚", "Almost there..."];
+let i = 0;
+
+function moveTracker() {
+  if (progress >= 100) return;
+
+  progress += 20;
+  document.getElementById("progress").style.width = progress + "%";
+  document.getElementById("truck").style.left = progress + "%";
+  document.getElementById("mapTruck").style.left = progress + "%";
+
+  document.getElementById("status").innerText = statuses[i];
+  i++;
+
+  setTimeout(moveTracker, 2000);
+}
+moveTracker();
+
+// WhatsApp popup
+setTimeout(() => {
+  document.getElementById("whatsapp").style.display = "block";
+}, 4000);
+
+// Countdown
+let now = new Date();
+let prankTime = new Date();
+prankTime.setDate(now.getDate() + 1);
+prankTime.setHours(14,0,0,0);
+
+function updateCountdown() {
+  let now = new Date();
+  let diff = prankTime - now;
+
+  if (diff <= 0) {
+    document.getElementById("orderBox").style.display = "none";
+    document.getElementById("giftBox").style.display = "block";
+    return;
+  }
+
+  let h = Math.floor(diff/(1000*60*60));
+  let m = Math.floor((diff%(1000*60*60))/(1000*60));
+  let s = Math.floor((diff%(1000*60))/1000);
+
+  document.getElementById("countdown").innerHTML =
+    "⏳ Surprise in: " + h + "h " + m + "m " + s + "s";
+}
+
+setInterval(updateCountdown, 1000);
+
+// Gift click
+document.getElementById("giftBox").onclick = function() {
+  document.body.innerHTML = "<h1 style='text-align:center;'>😂 Happy April Fool!</h1>";
+  document.getElementById("sound").play();
+  startConfetti();
+};
+
+// Confetti
+function startConfetti() {
+  let canvas = document.getElementById("confetti");
+  let ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let pieces = [];
+
+  for (let i = 0; i < 150; i++) {
+    pieces.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      size: Math.random()*6+2,
+      speed: Math.random()*3+1
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    pieces.forEach(p => {
+      p.y += p.speed;
+      if (p.y > canvas.height) p.y = 0;
+
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+</script>
+
+</body>
+</html>
